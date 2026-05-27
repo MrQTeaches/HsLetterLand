@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Letter Land 🌈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+.school-lower{ font-family:'Nunito',system-ui,sans-serif; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:linear-gradient(135deg,#f0eeff 0%,#e8f8f2 100%);min-height:100vh;padding:12px}
+.wrap{max-width:680px;margin:0 auto}
+.header{text-align:center;padding:14px 0 10px}
+.header h1{font-size:28px;font-weight:800;background:linear-gradient(90deg,#534AB7,#1D9E75);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header p{font-size:14px;color:#888;margin-top:2px}
+.nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px;justify-content:center}
+.nb{padding:10px 16px;border-radius:22px;border:2px solid #c8c5f5;font-size:14px;font-weight:700;cursor:pointer;background:#fff;color:#534AB7;transition:all .15s;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.nb.on,.nb:hover{background:#EEEDFE;border-color:#7F77DD;color:#3C3489;transform:scale(1.05)}
+.sec{display:none}.sec.on{display:block}
+.panel{background:#fff;border-radius:22px;padding:18px;margin-bottom:12px;border:2px solid #e8e5ff;box-shadow:0 3px 12px rgba(0,0,0,.06)}
+.alpha-stage{background:#fff;border-radius:22px;padding:18px;text-align:center;margin-bottom:12px;border:2px solid #e8e5ff;box-shadow:0 3px 12px rgba(0,0,0,.06)}
+.big-char{font-size:100px;font-weight:800;line-height:1;display:inline-block;cursor:pointer;transition:transform .12s}
+.big-char:active{transform:scale(.85)}
+.bounce{animation:boing .4s cubic-bezier(.36,.07,.19,.97)}
+@keyframes boing{0%{transform:scale(1)}35%{transform:scale(1.3)}65%{transform:scale(.9)}100%{transform:scale(1)}}
+.word-lbl{font-size:17px;color:#777;margin-bottom:10px;font-weight:500}
+.pic-area{font-size:56px;margin:6px 0;min-height:72px;display:flex;align-items:center;justify-content:center;gap:12px}
+.sound-btn{width:54px;height:54px;border-radius:50%;background:#EEEDFE;border:2px solid #AFA9EC;font-size:22px;color:#3C3489;cursor:pointer;transition:transform .12s;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.sound-btn:active{transform:scale(.85)}
+.alpha-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:7px}
+.lc{border-radius:12px;padding:10px 4px;text-align:center;font-size:19px;font-weight:700;cursor:pointer;border:2px solid transparent;transition:transform .12s;user-select:none}
+.lc:hover{transform:scale(1.12)}.lc:active{transform:scale(.88)}
+.case-toggle{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.case-btn{padding:8px 22px;border-radius:16px;font-size:15px;font-weight:700;border:2px solid #AFA9EC;background:#f5f4ff;color:#534AB7;cursor:pointer;transition:all .12s}
+.case-btn.on{background:#EEEDFE;border-color:#7F77DD;color:#3C3489}
+.trace-label{font-size:15px;color:#666;text-align:center;margin-bottom:8px;font-weight:500}
+.trace-container{position:relative;margin:0 auto 12px;border-radius:18px;border:2px solid #e8e5ff;background:#fdfcff;overflow:hidden;display:block;width:100%;height:260px}
+.trace-container canvas{position:absolute;top:0;left:0;display:block;touch-action:none}
+.trace-svg{position:absolute;top:0;left:0;pointer-events:none}
+.trace-controls{display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+.tc-btn{padding:9px 20px;border-radius:18px;font-size:14px;font-weight:700;border:2px solid;cursor:pointer;transition:transform .1s}
+.tc-btn:active{transform:scale(.93)}
+.tc-btn.clear{background:#FCEBEB;border-color:#F09595;color:#791F1F}
+.tc-btn.nav-l{background:#EEEDFE;border-color:#AFA9EC;color:#3C3489}
+.color-row{display:flex;gap:9px;justify-content:center;margin-bottom:10px}
+.color-dot{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:transform .12s;box-shadow:0 2px 5px rgba(0,0,0,.12)}
+.color-dot.active{border-color:#222;transform:scale(1.2)}
+.trace-feedback{text-align:center;font-size:17px;font-weight:700;min-height:26px;color:#3C3489;margin-bottom:8px}
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:8px}
+.mini-lc{border-radius:10px;padding:8px 4px;text-align:center;font-size:16px;font-weight:700;cursor:pointer;border:2px solid transparent;transition:transform .12s;user-select:none}
+.mini-lc:hover{transform:scale(1.1)}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mc{border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer;border:2.5px solid transparent;transition:transform .12s;user-select:none;font-size:26px;background:#f5f4ff}
+.mc.letter-mc{font-size:28px;font-weight:800}.mc:hover{transform:scale(1.06)}.mc:active{transform:scale(.92)}
+.mc.correct{background:#EAF3DE!important;border-color:#639922!important}
+.mc.wrong{background:#FCEBEB!important;border-color:#E24B4A!important}
+.num-nav{display:flex;gap:6px;margin-bottom:12px;justify-content:center;flex-wrap:wrap}
+.num-nb{padding:8px 14px;border-radius:18px;border:2px solid #9FE1CB;font-size:14px;font-weight:700;cursor:pointer;background:#fff;color:#085041;transition:all .15s}
+.num-nb.on{background:#E1F5EE;border-color:#1D9E75;color:#085041}
+.numsec{display:none}.numsec.on{display:block}
+.num-grid-select{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.nc{border-radius:12px;padding:10px 4px;text-align:center;font-size:22px;font-weight:700;cursor:pointer;border:2px solid #5DCAA5;background:#E1F5EE;color:#085041;transition:transform .12s}
+.nc:hover{transform:scale(1.1)}.nc:active{transform:scale(.88)}
+.id-q{font-size:60px;text-align:center;margin:10px 0 6px;line-height:1.3;word-break:break-all}
+.id-prompt{font-size:17px;font-weight:700;text-align:center;margin-bottom:14px;color:#2C2C2A}
+.id-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.id-opt{border-radius:14px;padding:14px 6px;text-align:center;font-size:28px;font-weight:700;cursor:pointer;border:2.5px solid #5DCAA5;background:#E1F5EE;color:#085041;transition:transform .12s}
+.id-opt:hover{transform:scale(1.08)}.id-opt:active{transform:scale(.9)}
+.id-opt.correct{background:#EAF3DE!important;border-color:#639922!important;color:#27500A!important}
+.id-opt.wrong{background:#FCEBEB!important;border-color:#E24B4A!important;color:#791F1F!important}
+.nmatch-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.nmc{border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer;border:2.5px solid transparent;transition:transform .12s;user-select:none}
+.nmc.numcard{font-size:36px;font-weight:800;background:#E1F5EE;color:#085041;border-color:#5DCAA5}
+.nmc.piccard{font-size:20px;background:#f5fff9;border-color:#9FE1CB;line-height:1.5;word-break:break-all}
+.nmc:hover{transform:scale(1.05)}.nmc:active{transform:scale(.92)}
+.nmc.correct{background:#EAF3DE!important;border-color:#639922!important}
+.nmc.wrong{background:#FCEBEB!important;border-color:#E24B4A!important}
+.score-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.score-card{background:#fff;border-radius:16px;padding:12px;text-align:center;border:2px solid #e8e5ff;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.score-num{font-size:30px;font-weight:800;color:#534AB7}
+.score-lbl{font-size:12px;color:#888;margin-top:3px}
+.sticker-board{background:#fff;border-radius:18px;padding:16px;border:2px solid #e8e5ff;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.sticker-title{font-size:15px;font-weight:700;margin-bottom:10px;color:#2C2C2A}
+.sticker-grid{display:flex;flex-wrap:wrap;gap:8px}
+.sticker{font-size:30px;width:50px;height:50px;border-radius:12px;background:#f5f5f5;border:2px solid #ddd;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.sticker.earned{border-color:#639922;background:#EAF3DE;animation:pop .4s cubic-bezier(.36,.07,.19,.97)}
+.sticker.empty{opacity:.15;filter:grayscale(1)}
+@keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.fb{text-align:center;font-size:19px;font-weight:700;min-height:28px;margin-bottom:10px;color:#2C2C2A}
+.action-btn{padding:11px 26px;border-radius:22px;font-size:15px;font-weight:700;border:2px solid #AFA9EC;background:#EEEDFE;color:#3C3489;cursor:pointer;margin:0 5px;transition:transform .1s}
+.action-btn:active{transform:scale(.93)}
+.green-btn{border-color:#5DCAA5;background:#E1F5EE;color:#085041}
+.conf-wrap{position:relative;overflow:hidden;pointer-events:none;height:0}
+.cp{position:absolute;width:10px;height:10px;border-radius:3px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(170px) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="header">
+  <h1>🌈 Letter Land ✨</h1>
+  <p>Learning is an adventure — let's go!</p>
+</div>
+<div class="nav">
+  <button class="nb on" onclick="show('alpha')">🔤 Letters</button>
+  <button class="nb" onclick="show('trace')">✏️ Trace</button>
+  <button class="nb" onclick="show('match')">🎯 Match</button>
+  <button class="nb" onclick="show('numbers')">🔢 Numbers</button>
+  <button class="nb" onclick="show('stars')">⭐ Stickers</button>
+</div>
+
+<!-- ALPHABET -->
+<div id="alpha" class="sec on">
+  <div class="alpha-stage">
+    <div style="display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:4px">
+      <div class="big-char" id="bigChar" onclick="animLetter()" style="font-size:90px">A</div>
+      <div style="width:3px;height:90px;background:#e8e5ff;border-radius:2px"></div>
+      <div class="big-char school-lower" id="bigCharLower" onclick="animLetter()" style="font-size:90px">a</div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:52px;font-size:12px;color:#aaa;margin-bottom:6px;font-weight:600;letter-spacing:.5px">
+      <span>CAPITAL</span><span>small</span>
+    </div>
+    <div class="word-lbl" id="wordLabel">A is for Apple</div>
+    <div class="pic-area" id="picArea">🍎 🐜 🦊</div>
+    <button class="sound-btn" onclick="sayWord()">🔊</button>
+  </div>
+  <div class="alpha-grid" id="alphaGrid"></div>
+</div>
+
+<!-- TRACE -->
+<div id="trace" class="sec">
+  <div class="panel">
+    <div class="case-toggle">
+      <button class="case-btn on" id="caseUpper" onclick="setCase('upper')">Aa Capital</button>
+      <button class="case-btn" id="caseLower" onclick="setCase('lower')">aa Small</button>
+    </div>
+    <div class="trace-label">Trace <strong id="traceLetter">A</strong> — follow the arrows!</div>
+    <div class="color-row" id="colorRow"></div>
+    <div class="trace-container" id="traceContainer">
+      <svg class="trace-svg" id="traceSVG" width="100%" height="260"></svg>
+      <canvas id="traceCanvas" style="cursor:crosshair"></canvas>
+    </div>
+    <div class="trace-feedback" id="traceFb">Start at the green dot and follow the arrows!</div>
+    <div class="trace-controls">
+      <button class="tc-btn nav-l" onclick="prevTraceLetter()">◀ Prev</button>
+      <button class="tc-btn clear" onclick="clearTrace()">🗑 Clear</button>
+      <button class="tc-btn nav-l" onclick="nextTraceLetter()">Next ▶</button>
+    </div>
+    <div class="mini-grid" id="traceAlphaGrid"></div>
+  </div>
+</div>
+
+<!-- MATCH -->
+<div id="match" class="sec">
+  <div class="panel">
+    <div style="font-size:15px;font-weight:700;margin-bottom:10px;color:#2C2C2A">Tap a letter, then tap its picture!</div>
+    <div class="match-grid">
+      <div id="matchLeft" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div id="matchRight" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+    <div class="fb" id="matchFb"></div>
+    <div style="text-align:center"><button class="action-btn" onclick="newMatch()">New round 🔀</button></div>
+  </div>
+</div>
+
+<!-- NUMBERS -->
+<div id="numbers" class="sec">
+  <div class="num-nav">
+    <button class="num-nb on" onclick="showNum('ntrace')">✏️ Trace</button>
+    <button class="num-nb" onclick="showNum('nidentify')">🔍 Identify</button>
+    <button class="num-nb" onclick="showNum('nmatch')">🎯 Match</button>
+  </div>
+  <div id="ntrace" class="numsec on">
+    <div class="panel">
+      <div class="trace-label">Trace <strong id="numTraceLetter">1</strong> — follow the arrows!</div>
+      <div class="color-row" id="numColorRow"></div>
+      <div class="trace-container" id="numTraceContainer">
+        <svg class="trace-svg" id="numTraceSVG" width="100%" height="260"></svg>
+        <canvas id="numTraceCanvas" style="cursor:crosshair"></canvas>
+      </div>
+      <div class="trace-feedback" id="numTraceFb">Start at the green dot and follow the arrows!</div>
+      <div class="trace-controls">
+        <button class="tc-btn nav-l" style="border-color:#5DCAA5;background:#E1F5EE;color:#085041" onclick="prevNumTrace()">◀ Prev</button>
+        <button class="tc-btn clear" onclick="clearNumTrace()">🗑 Clear</button>
+        <button class="tc-btn nav-l" style="border-color:#5DCAA5;background:#E1F5EE;color:#085041" onclick="nextNumTrace()">Next ▶</button>
+      </div>
+      <div class="num-grid-select" id="numTraceGrid"></div>
+    </div>
+  </div>
+  <div id="nidentify" class="numsec">
+    <div class="panel">
+      <div class="id-prompt">How many are there? Tap the right number!</div>
+      <div class="id-q" id="idEmojis"></div>
+      <div class="id-opts" id="idOpts"></div>
+      <div class="fb" id="idFb"></div>
+      <div style="text-align:center"><button class="action-btn green-btn" onclick="newIdentify()">Next ➜</button></div>
+    </div>
+  </div>
+  <div id="nmatch" class="numsec">
+    <div class="panel">
+      <div style="font-size:15px;font-weight:700;margin-bottom:10px;color:#2C2C2A">Tap a number, then tap the matching group!</div>
+      <div class="nmatch-grid">
+        <div id="nmatchLeft" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div id="nmatchRight" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+      <div class="fb" id="nmatchFb"></div>
+      <div style="text-align:center"><button class="action-btn green-btn" onclick="newNMatch()">New round 🔀</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- STICKERS -->
+<div id="stars" class="sec">
+  <div class="score-row">
+    <div class="score-card"><div class="score-num" id="totalScore">0</div><div class="score-lbl">stars earned</div></div>
+    <div class="score-card"><div class="score-num" id="streakScore">0</div><div class="score-lbl">best streak</div></div>
+    <div class="score-card"><div class="score-num" id="letterScore">0</div><div class="score-lbl">letters traced</div></div>
+  </div>
+  <div class="sticker-board">
+    <div class="sticker-title">My sticker collection 🌟</div>
+    <div class="sticker-grid" id="stickerGrid"></div>
+  </div>
+  <p style="text-align:center;color:#888;font-size:14px;margin-top:12px">Keep playing to collect all the stickers!</p>
+</div>
+<div id="confWrap" class="conf-wrap"></div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const LD={
+  A:{word:'Apple',pics:['🍎','🐜','🦊'],color:'#EEEDFE',tc:'#3C3489',bc:'#AFA9EC'},
+  B:{word:'Ball',pics:['🏀','🐝','🦋'],color:'#E1F5EE',tc:'#085041',bc:'#5DCAA5'},
+  C:{word:'Cat',pics:['🐱','🥕','🚗'],color:'#FAECE7',tc:'#712B13',bc:'#F0997B'},
+  D:{word:'Dog',pics:['🐶','🦆','🎲'],color:'#FBEAF0',tc:'#72243E',bc:'#ED93B1'},
+  E:{word:'Egg',pics:['🥚','🐘','✉️'],color:'#E6F1FB',tc:'#0C447C',bc:'#85B7EB'},
+  F:{word:'Fish',pics:['🐟','🦊','🌸'],color:'#EAF3DE',tc:'#27500A',bc:'#97C459'},
+  G:{word:'Goat',pics:['🐐','🍇','🎸'],color:'#FAEEDA',tc:'#633806',bc:'#EF9F27'},
+  H:{word:'Hat',pics:['🎩','🦛','🏠'],color:'#FCEBEB',tc:'#791F1F',bc:'#F09595'},
+  I:{word:'Igloo',pics:['🏔️','🍦','🪲'],color:'#EEEDFE',tc:'#3C3489',bc:'#AFA9EC'},
+  J:{word:'Jelly',pics:['🪼','🃏','🤹'],color:'#E1F5EE',tc:'#085041',bc:'#5DCAA5'},
+  K:{word:'Kite',pics:['🪁','🦘','🔑'],color:'#FAECE7',tc:'#712B13',bc:'#F0997B'},
+  L:{word:'Lion',pics:['🦁','🍋','🦎'],color:'#FBEAF0',tc:'#72243E',bc:'#ED93B1'},
+  M:{word:'Moon',pics:['🌙','🐒','🍄'],color:'#E6F1FB',tc:'#0C447C',bc:'#85B7EB'},
+  N:{word:'Nest',pics:['🪺','🦤','🌙'],color:'#EAF3DE',tc:'#27500A',bc:'#97C459'},
+  O:{word:'Owl',pics:['🦉','🍊','🐙'],color:'#FAEEDA',tc:'#633806',bc:'#EF9F27'},
+  P:{word:'Pig',pics:['🐷','🦜','🍕'],color:'#FCEBEB',tc:'#791F1F',bc:'#F09595'},
+  Q:{word:'Queen',pics:['👑','❓','🦆'],color:'#EEEDFE',tc:'#3C3489',bc:'#AFA9EC'},
+  R:{word:'Rabbit',pics:['🐰','🌈','🤖'],color:'#E1F5EE',tc:'#085041',bc:'#5DCAA5'},
+  S:{word:'Sun',pics:['☀️','🐍','⭐'],color:'#FAECE7',tc:'#712B13',bc:'#F0997B'},
+  T:{word:'Tiger',pics:['🐯','🌲','🚂'],color:'#FBEAF0',tc:'#72243E',bc:'#ED93B1'},
+  U:{word:'Umbrella',pics:['☂️','🦄','🫐'],color:'#E6F1FB',tc:'#0C447C',bc:'#85B7EB'},
+  V:{word:'Van',pics:['🚐','🌋','🎻'],color:'#EAF3DE',tc:'#27500A',bc:'#97C459'},
+  W:{word:'Whale',pics:['🐋','🐺','🌊'],color:'#FAEEDA',tc:'#633806',bc:'#EF9F27'},
+  X:{word:'X-ray',pics:['🦴','📦','🎯'],color:'#FCEBEB',tc:'#791F1F',bc:'#F09595'},
+  Y:{word:'Yak',pics:['🦬','🪀','🌻'],color:'#EEEDFE',tc:'#3C3489',bc:'#AFA9EC'},
+  Z:{word:'Zebra',pics:['🦓','⚡','🏹'],color:'#E1F5EE',tc:'#085041',bc:'#5DCAA5'}
+};
+const LK=Object.keys(LD);
+
+// Varied encouragement pools
+const praiseTracing=[
+  'Fantastic tracing! ⭐','You\'re a star! 🌟','Wonderful job! 🎉',
+  'Look at that! Brilliant! 🎨','Superb work! 🚀','You\'re incredible! 💎',
+  'Wow, that looks great! 🌈','Top effort! Keep it up! 🏆','You should be so proud! 🌺',
+  'Magnificent! 🐉','That\'s absolutely beautiful! 🦋','Champion work! 🏅'
+];
+const praiseMatch=[
+  '🎉 Great match!','🌟 Spot on!','💪 You got it!','🎨 Brilliant!',
+  '🚀 Amazing!','⭐ Perfect!','🌈 Wonderful!','🏆 Superb!'
+];
+const praiseAll=[
+  '🎉 You matched them all!','🌟 Perfect round!','🚀 Outstanding!',
+  '🏆 Champion!','💎 Flawless!','🌈 Incredible work!'
+];
+const praiseIdentify=[
+  '🎉 That\'s right!','🌟 Brilliant counting!','⭐ Spot on!',
+  '🚀 You\'re so clever!','🎨 Perfect!','🏆 Great counting!'
+];
+const tryAgain=[
+  'Nearly there — have another go! 💪',
+  'Good try! Give it another shot! 🌟',
+  'Not quite — you can do it! 🚀',
+  'Almost! Try again! ⭐',
+  'Keep going — you\'ve got this! 🌈',
+  'Have another go — I believe in you! 💎'
+];
+function rnd(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+let stars=0,streak=0,bestStreak=0,lettersTraced=0;
+const SP=['🌟','🏆','🎉','🌈','🦋','🚀','💎','🎨','🐉','🦄','🎸','🍀','🔥','🎯','🌺','🏅','🎪','🦁','⚡','🌙'];
+let earned=[];
+const startIdx=Math.floor(Math.random()*26);
+
+// ============================================================
+// VOICE
+// ============================================================
+let voices=[];
+if(window.speechSynthesis){ loadVoices(); window.speechSynthesis.onvoiceschanged=loadVoices; }
+function loadVoices(){ voices=window.speechSynthesis.getVoices(); }
+function getBestVoice(){
+  const preferred=['Samantha','Karen','Moira','Fiona','Veena','Daniel','Rishi','Tessa',
+    'Google UK English Female','Google UK English Male','Microsoft Libby','Microsoft Mia','Microsoft George'];
+  for(const n of preferred){ const v=voices.find(v=>v.name===n); if(v) return v; }
+  return voices.find(v=>v.lang==='en-GB'||v.lang==='en-AU'||v.lang==='en-IE')
+    || voices.find(v=>v.lang.startsWith('en')) || null;
+}
+function speak(text,rate=0.88,pitch=1.05){
+  if(!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  const v=getBestVoice(); if(v) u.voice=v;
+  u.lang='en-GB'; u.rate=rate; u.pitch=pitch;
+  speechSynthesis.speak(u);
+}
+
+// ============================================================
+// NAV
+// ============================================================
+function show(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  ['alpha','trace','match','numbers','stars'].forEach((x,i)=>{if(x===id)document.querySelectorAll('.nb')[i].classList.add('on');});
+  if(id==='match') newMatch();
+  if(id==='stars') renderStickers();
+  if(id==='numbers'){ newIdentify(); newNMatch(); }
+}
+function showNum(id){
+  document.querySelectorAll('.numsec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.num-nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  ['ntrace','nidentify','nmatch'].forEach((x,i)=>{if(x===id)document.querySelectorAll('.num-nb')[i].classList.add('on');});
+}
+
+// ============================================================
+// ALPHABET EXPLORER
+// ============================================================
+let curL=LK[startIdx];
+function selectLetter(l){
+  curL=l; const d=LD[l];
+  const bc=document.getElementById('bigChar');
+  const bcl=document.getElementById('bigCharLower');
+  bc.textContent=l; bc.style.color=d.tc;
+  // Use Nunito which has a clean single-storey 'a' appropriate for Australian schools
+  bcl.textContent=l.toLowerCase(); bcl.style.color=d.tc;
+  document.getElementById('wordLabel').textContent=l+' is for '+d.word;
+  document.getElementById('picArea').textContent=d.pics.join('  ');
+  bc.classList.remove('bounce'); void bc.offsetWidth; bc.classList.add('bounce');
+  bcl.classList.remove('bounce'); void bcl.offsetWidth; bcl.classList.add('bounce');
+  speak(l+' is for '+d.word);
+}
+function sayWord(){ speak(curL+' is for '+LD[curL].word); }
+function animLetter(){ selectLetter(curL); }
+const ag=document.getElementById('alphaGrid');
+LK.forEach(l=>{
+  const d=LD[l],c=document.createElement('div');
+  c.className='lc'; c.style.background=d.color; c.style.color=d.tc; c.style.borderColor=d.bc;
+  c.textContent=l; c.onclick=()=>selectLetter(l); ag.appendChild(c);
+});
+selectLetter(LK[startIdx]);
+
+// ============================================================
+// SVG LETTER / NUMBER PATH DATA
+// Each letter: array of strokes. Each stroke: { d: SVG path, start: [x,y] }
+// Viewbox is 0 0 200 260. Arrows placed at midpoints of each stroke.
+// Australian school 'a' = single-storey (like 'ɑ')
+// ============================================================
+const W=200, H=260; // design space
+
+// Helper: midpoint along a path string (approximation for arrow placement)
+// We store explicit arrow positions instead for precision.
+// Each stroke: { d, arrowAt: {x,y,angle} }
+
+const LETTER_PATHS = {
+  // ---- UPPERCASE ----
+  upper: {
+    A:{ strokes:[
+      {d:'M100,30 L40,220', arrow:{x:65,y:140,a:110}},
+      {d:'M100,30 L160,220', arrow:{x:135,y:140,a:70}},
+      {d:'M60,155 L140,155', arrow:{x:105,y:148,a:0}}
+    ], start:[100,30] },
+    B:{ strokes:[
+      {d:'M60,30 L60,220', arrow:{x:52,y:125,a:90}},
+      {d:'M60,30 Q140,30 140,95 Q140,130 60,130', arrow:{x:115,y:52,a:10}},
+      {d:'M60,130 Q155,130 155,175 Q155,220 60,220', arrow:{x:128,y:142,a:5}}
+    ], start:[60,30] },
+    C:{ strokes:[
+      {d:'M155,70 Q100,20 55,65 Q15,110 15,130 Q15,200 65,225 Q105,245 155,215', arrow:{x:45,y:90,a:220}}
+    ], start:[155,70] },
+    D:{ strokes:[
+      {d:'M60,30 L60,220', arrow:{x:52,y:125,a:90}},
+      {d:'M60,30 Q175,30 175,125 Q175,220 60,220', arrow:{x:162,y:80,a:30}}
+    ], start:[60,30] },
+    E:{ strokes:[
+      {d:'M150,30 L60,30 L60,220 L150,220', arrow:{x:100,y:22,a:180}},
+      {d:'M60,130 L130,130', arrow:{x:100,y:122,a:0}}
+    ], start:[150,30] },
+    F:{ strokes:[
+      {d:'M150,30 L60,30 L60,220', arrow:{x:100,y:22,a:180}},
+      {d:'M60,130 L130,130', arrow:{x:100,y:122,a:0}}
+    ], start:[150,30] },
+    G:{ strokes:[
+      {d:'M155,70 Q100,20 55,65 Q15,110 15,130 Q15,200 65,225 Q115,248 155,215 Q175,198 175,175 L175,145 L110,145', arrow:{x:45,y:90,a:220}}
+    ], start:[155,70] },
+    H:{ strokes:[
+      {d:'M60,30 L60,220', arrow:{x:52,y:125,a:90}},
+      {d:'M150,30 L150,220', arrow:{x:158,y:125,a:90}},
+      {d:'M60,130 L150,130', arrow:{x:110,y:122,a:0}}
+    ], start:[60,30] },
+    I:{ strokes:[
+      {d:'M80,30 L120,30', arrow:{x:105,y:22,a:0}},
+      {d:'M100,30 L100,220', arrow:{x:108,y:125,a:90}},
+      {d:'M80,220 L120,220', arrow:{x:105,y:228,a:0}}
+    ], start:[80,30] },
+    J:{ strokes:[
+      {d:'M80,30 L120,30', arrow:{x:105,y:22,a:0}},
+      {d:'M100,30 L100,185 Q100,230 60,230 Q30,230 30,205', arrow:{x:108,y:125,a:90}}
+    ], start:[80,30] },
+    K:{ strokes:[
+      {d:'M60,30 L60,220', arrow:{x:52,y:125,a:90}},
+      {d:'M150,30 L60,130', arrow:{x:112,y:75,a:135}},
+      {d:'M60,130 L150,220', arrow:{x:108,y:178,a:45}}
+    ], start:[60,30] },
+    L:{ strokes:[
+      {d:'M60,30 L60,220 L150,220', arrow:{x:52,y:125,a:90}}
+    ], start:[60,30] },
+    M:{ strokes:[
+      {d:'M40,220 L40,30 L100,130 L160,30 L160,220', arrow:{x:32,y:125,a:270}}
+    ], start:[40,220] },
+    N:{ strokes:[
+      {d:'M60,220 L60,30 L150,220 L150,30', arrow:{x:52,y:125,a:270}}
+    ], start:[60,220] },
+    O:{ strokes:[
+      {d:'M100,25 Q155,25 165,90 Q175,155 165,190 Q145,245 100,245 Q55,245 35,190 Q20,150 35,90 Q55,25 100,25', arrow:{x:158,y:75,a:30}}
+    ], start:[100,25] },
+    P:{ strokes:[
+      {d:'M60,30 L60,220', arrow:{x:52,y:125,a:90}},
+      {d:'M60,30 Q155,30 155,90 Q155,140 60,140', arrow:{x:132,y:45,a:10}}
+    ], start:[60,30] },
+    Q:{ strokes:[
+      {d:'M100,25 Q155,25 165,90 Q175,155 165,190 Q145,245 100,245 Q55,245 35,190 Q20,150 35,90 Q55,25 100,25', arrow:{x:158,y:75,a:30}},
+      {d:'M125,195 L160,235', arrow:{x:147,y:218,a:45}}
+    ], start:[100,25] },
+    R:{ strokes:[
+      {d:'M60,30 L60,220', arrow:{x:52,y:125,a:90}},
+      {d:'M60,30 Q155,30 155,90 Q155,140 60,140', arrow:{x:132,y:45,a:10}},
+      {d:'M60,140 L150,220', arrow:{x:108,y:182,a:45}}
+    ], start:[60,30] },
+    S:{ strokes:[
+      {d:'M155,60 Q140,20 100,20 Q50,20 50,75 Q50,110 100,125 Q155,140 155,185 Q155,240 100,240 Q60,240 40,200', arrow:{x:100,y:22,a:180}}
+    ], start:[155,60] },
+    T:{ strokes:[
+      {d:'M40,30 L160,30', arrow:{x:105,y:22,a:0}},
+      {d:'M100,30 L100,220', arrow:{x:108,y:125,a:90}}
+    ], start:[40,30] },
+    U:{ strokes:[
+      {d:'M50,30 L50,175 Q50,235 100,235 Q150,235 150,175 L150,30', arrow:{x:42,y:125,a:90}}
+    ], start:[50,30] },
+    V:{ strokes:[
+      {d:'M40,30 L100,220 L160,30', arrow:{x:65,y:135,a:70}}
+    ], start:[40,30] },
+    W:{ strokes:[
+      {d:'M30,30 L65,220 L100,120 L135,220 L170,30', arrow:{x:45,y:135,a:70}}
+    ], start:[30,30] },
+    X:{ strokes:[
+      {d:'M50,30 L150,220', arrow:{x:105,y:130,a:45}},
+      {d:'M150,30 L50,220', arrow:{x:95,y:130,a:135}}
+    ], start:[50,30] },
+    Y:{ strokes:[
+      {d:'M40,30 L100,130', arrow:{x:65,y:75,a:55}},
+      {d:'M160,30 L100,130 L100,220', arrow:{x:135,y:75,a:125}}
+    ], start:[40,30] },
+    Z:{ strokes:[
+      {d:'M50,30 L150,30 L50,220 L150,220', arrow:{x:108,y:22,a:0}}
+    ], start:[50,30] },
+  },
+  // ---- LOWERCASE (Australian school print — single-storey a) ----
+  lower: {
+    // Australian single-storey 'a': anticlockwise circle from top-right, then straight tail down
+    a:{ strokes:[
+      {d:'M138,90 Q138,58 105,55 Q68,52 62,90 Q56,128 82,148 Q108,162 138,148 L138,175', arrow:{x:135,y:68,a:340}}
+    ], start:[138,90] },
+    // b: tall stick down from top, then bump clockwise from mid-stick
+    b:{ strokes:[
+      {d:'M72,40 L72,195', arrow:{x:64,y:115,a:90}},
+      {d:'M72,115 Q72,72 108,68 Q148,64 152,108 Q156,150 120,168 Q90,178 72,158', arrow:{x:100,y:65,a:5}}
+    ], start:[72,40] },
+    c:{ strokes:[
+      {d:'M145,80 Q130,55 100,55 Q60,55 55,100 Q50,145 80,165 Q105,180 145,165', arrow:{x:75,y:65,a:220}}
+    ], start:[145,80] },
+    // d: circle first (anticlockwise), then tall stick up from right of circle
+    d:{ strokes:[
+      {d:'M128,108 Q128,68 95,62 Q58,56 54,98 Q50,140 80,160 Q108,176 128,158 L128,40', arrow:{x:80,y:62,a:175}}
+    ], start:[128,108] },
+    e:{ strokes:[
+      {d:'M55,110 L145,110 Q145,60 100,55 Q55,50 50,100 Q45,150 80,170 Q110,185 148,162', arrow:{x:105,y:102,a:0}}
+    ], start:[55,110] },
+    f:{ strokes:[
+      {d:'M140,45 Q120,25 100,30 Q75,35 75,65 L75,220', arrow:{x:118,y:32,a:175}},
+      {d:'M55,100 L115,100', arrow:{x:88,y:90,a:0}}
+    ], start:[140,45] },
+    g:{ strokes:[
+      {d:'M140,100 Q140,60 100,60 Q60,60 60,100 Q60,140 100,140 Q140,140 140,100 L140,185 Q140,230 95,230 Q65,230 55,210', arrow:{x:140,y:78,a:0}}
+    ], start:[140,100] },
+    // h: tall stick top to bottom, then from partway down arch over the hill and down
+    h:{ strokes:[
+      {d:'M72,40 L72,195', arrow:{x:64,y:115,a:90}},
+      {d:'M72,120 Q75,72 108,68 Q138,64 142,98 L142,195', arrow:{x:106,y:65,a:8}}
+    ], start:[72,40] },
+    i:{ strokes:[
+      {d:'M100,95 L100,200', arrow:{x:108,y:148,a:90}},
+      {d:'M100,60 L100,70', arrow:{x:108,y:64,a:90}}
+    ], start:[100,60] },
+    j:{ strokes:[
+      {d:'M115,95 L115,185 Q115,230 75,230 Q50,230 48,210', arrow:{x:123,y:148,a:90}},
+      {d:'M115,60 L115,70', arrow:{x:123,y:64,a:90}}
+    ], start:[115,60] },
+    k:{ strokes:[
+      {d:'M70,40 L70,220', arrow:{x:62,y:120,a:90}},
+      {d:'M145,65 L70,140', arrow:{x:112,y:98,a:135}},
+      {d:'M70,140 L145,215', arrow:{x:110,y:180,a:45}}
+    ], start:[70,40] },
+    l:{ strokes:[
+      {d:'M100,40 L100,220', arrow:{x:108,y:130,a:90}}
+    ], start:[100,40] },
+    m:{ strokes:[
+      {d:'M55,95 L55,200', arrow:{x:47,y:148,a:90}},
+      {d:'M55,110 Q62,60 95,60 Q120,60 125,95 L125,200', arrow:{x:80,y:60,a:10}},
+      {d:'M125,110 Q132,60 160,60 Q182,60 185,95 L185,200', arrow:{x:155,y:60,a:10}}
+    ], start:[55,95] },
+    n:{ strokes:[
+      {d:'M65,95 L65,200', arrow:{x:57,y:148,a:90}},
+      {d:'M65,110 Q72,60 110,60 Q145,60 145,95 L145,200', arrow:{x:105,y:60,a:10}}
+    ], start:[65,95] },
+    o:{ strokes:[
+      {d:'M100,55 Q55,55 50,110 Q45,165 90,180 Q135,195 150,155 Q160,120 145,90 Q130,55 100,55', arrow:{x:58,y:75,a:250}}
+    ], start:[100,55] },
+    p:{ strokes:[
+      {d:'M70,95 L70,245', arrow:{x:62,y:165,a:90}},
+      {d:'M70,100 Q70,60 110,60 Q150,60 150,110 Q150,160 110,160 Q70,160 70,120', arrow:{x:115,y:62,a:0}}
+    ], start:[70,95] },
+    q:{ strokes:[
+      {d:'M130,95 L130,245', arrow:{x:138,y:165,a:90}},
+      {d:'M130,100 Q130,60 90,60 Q50,60 50,110 Q50,160 90,160 Q130,160 130,120', arrow:{x:78,y:62,a:160}}
+    ], start:[130,95] },
+    r:{ strokes:[
+      {d:'M70,95 L70,200', arrow:{x:62,y:148,a:90}},
+      {d:'M70,115 Q80,60 130,65', arrow:{x:100,y:65,a:10}}
+    ], start:[70,95] },
+    s:{ strokes:[
+      {d:'M140,80 Q125,50 95,50 Q60,50 60,85 Q60,115 100,120 Q140,128 140,162 Q140,198 100,200 Q65,200 52,175', arrow:{x:95,y:50,a:180}}
+    ], start:[140,80] },
+    t:{ strokes:[
+      {d:'M100,35 L100,200', arrow:{x:108,y:118,a:90}},
+      {d:'M60,95 L140,95', arrow:{x:105,y:85,a:0}}
+    ], start:[100,35] },
+    u:{ strokes:[
+      {d:'M60,95 L60,165 Q60,200 100,200 Q140,200 140,165 L140,95', arrow:{x:52,y:130,a:90}},
+      {d:'M140,95 L140,200', arrow:{x:148,y:148,a:90}}
+    ], start:[60,95] },
+    v:{ strokes:[
+      {d:'M55,65 L100,200 L148,65', arrow:{x:73,y:140,a:70}}
+    ], start:[55,65] },
+    w:{ strokes:[
+      {d:'M40,65 L70,195 L100,120 L130,195 L162,65', arrow:{x:52,y:138,a:70}}
+    ], start:[40,65] },
+    x:{ strokes:[
+      {d:'M55,65 L145,200', arrow:{x:103,y:137,a:45}},
+      {d:'M145,65 L55,200', arrow:{x:97,y:137,a:135}}
+    ], start:[55,65] },
+    y:{ strokes:[
+      {d:'M55,65 L100,160', arrow:{x:73,y:108,a:55}},
+      {d:'M148,65 L100,160 L70,230', arrow:{x:128,y:108,a:120}}
+    ], start:[55,65] },
+    z:{ strokes:[
+      {d:'M55,65 L148,65 L55,200 L148,200', arrow:{x:106,y:55,a:0}}
+    ], start:[55,65] },
+  }
+};
+
+// Number paths
+const NUMBER_PATHS = {
+  1:{ strokes:[
+    {d:'M80,50 L110,30 L110,220', arrow:{x:102,y:120,a:90}}
+  ], start:[80,50] },
+  2:{ strokes:[
+    {d:'M55,80 Q55,30 100,30 Q150,30 150,75 Q150,115 55,220 L150,220', arrow:{x:130,y:52,a:30}}
+  ], start:[55,80] },
+  3:{ strokes:[
+    {d:'M55,40 L145,40 L85,125 Q155,125 155,178 Q155,230 100,230 Q60,230 45,200', arrow:{x:105,y:32,a:0}}
+  ], start:[55,40] },
+  4:{ strokes:[
+    {d:'M120,220 L120,30 L40,160 L155,160', arrow:{x:118,y:120,a:270}}
+  ], start:[120,30] },
+  5:{ strokes:[
+    {d:'M145,35 L60,35 L50,130 Q70,105 105,105 Q155,105 155,165 Q155,225 100,225 Q60,225 45,195', arrow:{x:96,y:27,a:180}}
+  ], start:[145,35] },
+  6:{ strokes:[
+    {d:'M145,45 Q100,20 60,65 Q20,110 25,165 Q30,225 90,230 Q150,235 158,175 Q165,120 120,100 Q75,80 50,130', arrow:{x:100,y:22,a:175}}
+  ], start:[145,45] },
+  7:{ strokes:[
+    {d:'M45,35 L155,35 L75,225', arrow:{x:105,y:27,a:0}}
+  ], start:[45,35] },
+  8:{ strokes:[
+    {d:'M100,130 Q55,130 55,80 Q55,30 100,30 Q145,30 145,80 Q145,130 100,130 Q50,130 50,180 Q50,230 100,230 Q150,230 150,180 Q150,130 100,130', arrow:{x:145,y:78,a:270}}
+  ], start:[100,130] },
+  9:{ strokes:[
+    {d:'M150,100 Q150,45 100,40 Q50,35 50,90 Q50,145 100,150 Q150,155 150,100 L150,185 Q148,230 100,235 Q65,238 48,210', arrow:{x:150,y:65,a:0}}
+  ], start:[150,100] },
+  10:{ strokes:[
+    {d:'M55,50 L75,30 L75,220', arrow:{x:68,y:120,a:90}},
+    {d:'M115,60 Q155,60 158,100 Q162,145 158,175 Q148,230 115,230 Q82,230 70,190 Q58,148 68,105 Q80,60 115,60', arrow:{x:155,y:100,a:30}}
+  ], start:[55,50] }
+};
+
+// ============================================================
+// SVG RENDERING for tracing guide
+// ============================================================
+function arrowHead(x,y,angleDeg,color){
+  const a=angleDeg*(Math.PI/180);
+  const len=14, wid=7;
+  const x1=x-len*Math.cos(a-0.4), y1=y-len*Math.sin(a-0.4);
+  const x2=x-len*Math.cos(a+0.4), y2=y-len*Math.sin(a+0.4);
+  return `<polygon points="${x},${y} ${x1},${y1} ${x2},${y2}" fill="${color}" opacity="0.85"/>`;
+}
+
+function renderGuideSVG(svgEl, paths, color='#7F77DD'){
+  const container=svgEl.parentElement;
+  const cw=container.offsetWidth||320;
+  const ch=container.offsetHeight||260;
+  const scaleX=cw/W, scaleY=ch/H;
+  const sc=Math.min(scaleX,scaleY);
+  const ox=(cw-W*sc)/2, oy=(ch-H*sc)/2;
+
+  function tx(x){ return ox+x*sc; }
+  function ty(y){ return oy+y*sc; }
+
+  // Scale a path string
+  function scalePath(d){
+    return d.replace(/(-?\d+\.?\d*),(-?\d+\.?\d*)/g,(m,x,y)=>`${tx(parseFloat(x)).toFixed(1)},${ty(parseFloat(y)).toFixed(1)}`);
+  }
+
+  let html='';
+  // Draw each stroke
+  paths.strokes.forEach((s,i)=>{
+    const sd=scalePath(s.d);
+    // dashed guide line
+    html+=`<path d="${sd}" stroke="${color}" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="22 14" opacity="0.18"/>`;
+    // solid thinner path
+    html+=`<path d="${sd}" stroke="${color}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>`;
+    // stroke number
+    const midX=tx(s.arrow.x), midY=ty(s.arrow.y);
+    // arrow
+    html+=arrowHead(tx(s.arrow.x), ty(s.arrow.y), s.arrow.a, color);
+    // stroke number badge
+    if(paths.strokes.length>1){
+      html+=`<circle cx="${midX-22}" cy="${midY}" r="11" fill="${color}" opacity="0.75"/>
+             <text x="${midX-22}" y="${midY+4}" text-anchor="middle" font-size="13" font-weight="700" fill="white">${i+1}</text>`;
+    }
+  });
+  // Start dot (green)
+  const sx=tx(paths.start[0]), sy=ty(paths.start[1]);
+  html+=`<circle cx="${sx}" cy="${sy}" r="10" fill="#1D9E75" opacity="0.9"/>
+         <circle cx="${sx}" cy="${sy}" r="5" fill="white" opacity="0.9"/>`;
+
+  svgEl.setAttribute('width', cw);
+  svgEl.setAttribute('height', ch);
+  svgEl.innerHTML=html;
+}
+
+// ============================================================
+// CANVAS DRAWING
+// ============================================================
+const traceColors=['#7F77DD','#1D9E75','#D85A30','#D4537E','#378ADD','#BA7517','#2C2C2A'];
+let traceColor=traceColors[0];
+let numTraceColor=traceColors[0];
+let traceCase='upper';
+let traceLetterIdx=startIdx;
+let numTraceIdx=Math.floor(Math.random()*10);
+let _lDrawing=false,_lHasDrawn=false,_lDone=false;
+let _nDrawing=false,_nHasDrawn=false,_nDone=false;
+
+function setupColorRow(rowId, onPick){
+  const row=document.getElementById(rowId); row.innerHTML='';
+  traceColors.forEach((c,i)=>{
+    const d=document.createElement('div');
+    d.className='color-dot'+(i===0?' active':'');
+    d.style.background=c;
+    d.onclick=()=>{row.querySelectorAll('.color-dot').forEach(x=>x.classList.remove('active'));d.classList.add('active');onPick(c);};
+    row.appendChild(d);
+  });
+}
+setupColorRow('colorRow',c=>{traceColor=c;});
+setupColorRow('numColorRow',c=>{numTraceColor=c;});
+
+function resizeCanvas(canvasId, containerId){
+  const container=document.getElementById(containerId);
+  const canvas=document.getElementById(canvasId);
+  canvas.width=container.offsetWidth||320;
+  canvas.height=container.offsetHeight||260;
+}
+
+function attachDrawing(canvasId, containerId, fbId,
+    getColor, getDrawing, setDrawing, getHasDrawn, setHasDrawn, getDone, setDone, onFinish){
+  const canvas=document.getElementById(canvasId);
+  function getPos(e){
+    const r=canvas.getBoundingClientRect();
+    if(e.touches) return{x:(e.touches[0].clientX-r.left)*(canvas.width/r.width),y:(e.touches[0].clientY-r.top)*(canvas.height/r.height)};
+    return{x:(e.clientX-r.left)*(canvas.width/r.width),y:(e.clientY-r.top)*(canvas.height/r.height)};
+  }
+  function down(e){e.preventDefault();setDrawing(true);const p=getPos(e);const ctx=canvas.getContext('2d');ctx.beginPath();ctx.moveTo(p.x,p.y);}
+  function move(e){
+    e.preventDefault();if(!getDrawing())return;
+    setHasDrawn(true);
+    const p=getPos(e),ctx=canvas.getContext('2d');
+    ctx.strokeStyle=getColor();ctx.lineWidth=16;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.lineTo(p.x,p.y);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x,p.y);
+    if(!getDone()) document.getElementById(fbId).textContent='Keep going — you\'re doing great! ✨';
+  }
+  function up(e){e.preventDefault();setDrawing(false);if(getHasDrawn()&&!getDone()){setDone(true);onFinish();}}
+  canvas.addEventListener('mousedown',down);
+  canvas.addEventListener('mousemove',move);
+  canvas.addEventListener('mouseup',up);
+  canvas.addEventListener('touchstart',down,{passive:false});
+  canvas.addEventListener('touchmove',move,{passive:false});
+  canvas.addEventListener('touchend',up,{passive:false});
+}
+
+attachDrawing('traceCanvas','traceContainer','traceFb',
+  ()=>traceColor,()=>_lDrawing,v=>_lDrawing=v,()=>_lHasDrawn,v=>_lHasDrawn=v,()=>_lDone,v=>_lDone=v,
+  ()=>{
+    const l=LK[traceLetterIdx];
+    const shown=traceCase==='upper'?l:l.toLowerCase();
+    document.getElementById('traceFb').textContent=rnd(praiseTracing);
+    speak(rnd(['Fantastic! You traced the letter '+l+'!','Brilliant work on the letter '+l+'!','Wonderful! You traced '+l+'!']));
+    lettersTraced++;addStar();confetti();
+  }
+);
+attachDrawing('numTraceCanvas','numTraceContainer','numTraceFb',
+  ()=>numTraceColor,()=>_nDrawing,v=>_nDrawing=v,()=>_nHasDrawn,v=>_nHasDrawn=v,()=>_nDone,v=>_nDone=v,
+  ()=>{
+    const n=numTraceIdx+1;
+    document.getElementById('numTraceFb').textContent=rnd(praiseTracing);
+    speak(rnd(['Brilliant! You traced the number '+n+'!','Fantastic tracing of the number '+n+'!','Wonderful! That\'s a great '+n+'!']));
+    lettersTraced++;addStar();confetti();
+  }
+);
+
+function setTraceLetter(idx){
+  traceLetterIdx=idx;_lHasDrawn=false;_lDone=false;
+  const l=LK[idx];
+  const shown=traceCase==='upper'?l:l.toLowerCase();
+  document.getElementById('traceLetter').textContent=shown;
+  document.getElementById('traceFb').textContent='Start at the green dot and follow the arrows!';
+  resizeCanvas('traceCanvas','traceContainer');
+  // get path data
+  const pathData=traceCase==='upper'?LETTER_PATHS.upper[l]:LETTER_PATHS.lower[l.toLowerCase()];
+  renderGuideSVG(document.getElementById('traceSVG'), pathData);
+  speak('Trace the letter '+l);
+}
+function setCase(c){
+  traceCase=c;
+  document.getElementById('caseUpper').classList.toggle('on',c==='upper');
+  document.getElementById('caseLower').classList.toggle('on',c==='lower');
+  setTraceLetter(traceLetterIdx);
+}
+function clearTrace(){
+  _lHasDrawn=false;_lDone=false;
+  document.getElementById('traceFb').textContent='Start at the green dot and follow the arrows!';
+  resizeCanvas('traceCanvas','traceContainer');
+}
+function prevTraceLetter(){setTraceLetter((traceLetterIdx-1+26)%26);}
+function nextTraceLetter(){setTraceLetter((traceLetterIdx+1)%26);}
+
+function setNumTrace(idx){
+  numTraceIdx=idx;_nHasDrawn=false;_nDone=false;
+  const n=idx+1;
+  document.getElementById('numTraceLetter').textContent=n;
+  document.getElementById('numTraceFb').textContent='Start at the green dot and follow the arrows!';
+  resizeCanvas('numTraceCanvas','numTraceContainer');
+  renderGuideSVG(document.getElementById('numTraceSVG'),NUMBER_PATHS[n],'#1D9E75');
+  speak('Trace the number '+n);
+}
+function clearNumTrace(){
+  _nHasDrawn=false;_nDone=false;
+  document.getElementById('numTraceFb').textContent='Start at the green dot and follow the arrows!';
+  resizeCanvas('numTraceCanvas','numTraceContainer');
+}
+function prevNumTrace(){setNumTrace((numTraceIdx-1+10)%10);}
+function nextNumTrace(){setNumTrace((numTraceIdx+1)%10);}
+
+// Mini letter grid for trace
+const tag=document.getElementById('traceAlphaGrid');
+LK.forEach((l,i)=>{
+  const d=LD[l],c=document.createElement('div');
+  c.className='mini-lc';c.style.background=d.color;c.style.color=d.tc;c.style.borderColor=d.bc;
+  c.textContent=l;c.onclick=()=>setTraceLetter(i);tag.appendChild(c);
+});
+const ntg=document.getElementById('numTraceGrid');
+for(let i=1;i<=10;i++){
+  const c=document.createElement('div');c.className='nc';c.textContent=i;
+  const idx=i-1;c.onclick=()=>setNumTrace(idx);ntg.appendChild(c);
+}
+
+// ============================================================
+// LETTER MATCHING
+// ============================================================
+const matchBank=[
+  {l:'A',pic:'🍎'},{l:'B',pic:'🏀'},{l:'C',pic:'🐱'},{l:'D',pic:'🐶'},
+  {l:'E',pic:'🥚'},{l:'F',pic:'🐟'},{l:'G',pic:'🐐'},{l:'H',pic:'🎩'},
+  {l:'I',pic:'🍦'},{l:'J',pic:'🪼'},{l:'K',pic:'🪁'},{l:'L',pic:'🦁'},
+  {l:'M',pic:'🌙'},{l:'N',pic:'🪺'},{l:'O',pic:'🦉'},{l:'P',pic:'🐷'},
+  {l:'R',pic:'🐰'},{l:'S',pic:'☀️'},{l:'T',pic:'🐯'},{l:'W',pic:'🐋'},{l:'Z',pic:'🦓'}
+];
+let mSel=null,mRound=[],mDone=[];
+function newMatch(){
+  mSel=null;mDone=[];document.getElementById('matchFb').textContent='';
+  const picked=[...matchBank].sort(()=>Math.random()-.5).slice(0,4);mRound=picked;
+  const ml=document.getElementById('matchLeft'),mr=document.getElementById('matchRight');
+  ml.innerHTML='';mr.innerHTML='';
+  const shuf=[...picked].sort(()=>Math.random()-.5);
+  picked.forEach(p=>{
+    const d=LD[p.l],c=document.createElement('div');
+    c.className='mc letter-mc';c.style.background=d.color;c.style.color=d.tc;
+    c.textContent=p.l;c.dataset.key=p.l;c.onclick=()=>mTap(c);ml.appendChild(c);
+  });
+  shuf.forEach(p=>{
+    const c=document.createElement('div');c.className='mc';c.style.background='#f5f4ff';
+    c.textContent=p.pic;c.dataset.key=p.l;c.onclick=()=>mTap(c);mr.appendChild(c);
+  });
+}
+function mTap(el){
+  if(mDone.includes(el.dataset.key))return;
+  if(mSel===el){el.style.outline='none';mSel=null;return;}
+  if(!mSel){mSel=el;el.style.outline='3px solid #7F77DD';return;}
+  const a=mSel,b=el;mSel=null;a.style.outline='none';b.style.outline='none';
+  if(a.dataset.key===b.dataset.key){
+    a.classList.add('correct');b.classList.add('correct');mDone.push(a.dataset.key);
+    document.getElementById('matchFb').textContent=rnd(praiseMatch);speak(rnd(['Great match!','Spot on!','Brilliant!','You got it!']));addStar();
+    if(mDone.length===mRound.length)setTimeout(()=>{document.getElementById('matchFb').textContent=rnd(praiseAll);speak(rnd(['You matched them all! Amazing!','Perfect round! Well done!','Outstanding! You got every one!']));confetti();},300);
+  } else {
+    a.classList.add('wrong');b.classList.add('wrong');
+    document.getElementById('matchFb').textContent=rnd(tryAgain);speak(rnd(['Not quite, try again!','Have another go!','Nearly there!']));streak=0;
+    setTimeout(()=>{a.classList.remove('wrong');b.classList.remove('wrong');document.getElementById('matchFb').textContent='';},950);
+  }
+}
+
+// ============================================================
+// NUMBER IDENTIFY
+// ============================================================
+const numEmojiGroups=[['🍎','🍊','🍋','🍇','🍓'],['🐶','🐱','🐸','🐼','🦊'],['⭐','💫','🌟'],['🌸','🌺','🌻']];
+let idCorrect=0,idLocked=false;
+function randEm(){const g=numEmojiGroups[Math.floor(Math.random()*numEmojiGroups.length)];return g[Math.floor(Math.random()*g.length)];}
+function newIdentify(){
+  idLocked=false;idCorrect=Math.floor(Math.random()*10)+1;
+  const em=randEm();
+  document.getElementById('idEmojis').textContent=Array(idCorrect).fill(em).join(' ');
+  document.getElementById('idFb').textContent='';
+  const opts=document.getElementById('idOpts');opts.innerHTML='';
+  const nums=new Set([idCorrect]);
+  while(nums.size<4)nums.add(Math.floor(Math.random()*10)+1);
+  [...nums].sort(()=>Math.random()-.5).forEach(n=>{
+    const b=document.createElement('div');b.className='id-opt';b.textContent=n;
+    b.onclick=()=>checkIdentify(b,n);opts.appendChild(b);
+  });
+}
+function checkIdentify(btn,n){
+  if(idLocked)return;idLocked=true;
+  document.querySelectorAll('.id-opt').forEach(b=>b.onclick=null);
+  if(n===idCorrect){
+    btn.classList.add('correct');document.getElementById('idFb').textContent=rnd(praiseIdentify)+' That\'s '+idCorrect+'!';
+    speak(rnd(['Brilliant counting! That\'s '+idCorrect+'!','Spot on! Well done counting to '+idCorrect+'!','Perfect! You counted '+idCorrect+'!']));
+    addStar();confetti();setTimeout(newIdentify,1900);
+  } else {
+    btn.classList.add('wrong');document.getElementById('idFb').textContent=rnd(tryAgain);
+    speak(rnd(['Not quite, try again!','Have another go!','Nearly there!']));streak=0;
+    setTimeout(()=>{btn.classList.remove('wrong');newIdentify();},1200);
+  }
+}
+
+// ============================================================
+// NUMBER MATCH
+// ============================================================
+const nmatchData=[
+  {n:1,em:'🌟'},{n:2,em:'🍎'},{n:3,em:'🐶'},{n:4,em:'⭐'},{n:5,em:'🦋'},
+  {n:6,em:'🏀'},{n:7,em:'🌈'},{n:8,em:'🐠'},{n:9,em:'🍄'},{n:10,em:'🦕'}
+];
+let nmSel=null,nmRound=[],nmDone=[];
+function newNMatch(){
+  nmSel=null;nmDone=[];document.getElementById('nmatchFb').textContent='';
+  const picked=[...nmatchData].sort(()=>Math.random()-.5).slice(0,4);nmRound=picked;
+  const ml=document.getElementById('nmatchLeft'),mr=document.getElementById('nmatchRight');
+  ml.innerHTML='';mr.innerHTML='';
+  const shuf=[...picked].sort(()=>Math.random()-.5);
+  picked.forEach(p=>{
+    const c=document.createElement('div');c.className='nmc numcard';
+    c.textContent=p.n;c.dataset.key=p.n;c.onclick=()=>nmTap(c);ml.appendChild(c);
+  });
+  shuf.forEach(p=>{
+    const c=document.createElement('div');c.className='nmc piccard';
+    c.textContent=Array(p.n).fill(p.em).join(' ');c.dataset.key=p.n;c.onclick=()=>nmTap(c);mr.appendChild(c);
+  });
+}
+function nmTap(el){
+  if(nmDone.includes(String(el.dataset.key)))return;
+  if(nmSel===el){el.style.outline='none';nmSel=null;return;}
+  if(!nmSel){nmSel=el;el.style.outline='3px solid #1D9E75';return;}
+  const a=nmSel,b=el;nmSel=null;a.style.outline='none';b.style.outline='none';
+  if(a.dataset.key===b.dataset.key){
+    a.classList.add('correct');b.classList.add('correct');nmDone.push(String(a.dataset.key));
+    document.getElementById('nmatchFb').textContent=rnd(praiseMatch);speak(rnd(['Great match!','Brilliant!','Spot on!']));addStar();
+    if(nmDone.length===nmRound.length)setTimeout(()=>{document.getElementById('nmatchFb').textContent=rnd(praiseAll);speak(rnd(['You matched them all! Amazing!','Perfect round!','Outstanding!']));confetti();},300);
+  } else {
+    a.classList.add('wrong');b.classList.add('wrong');
+    document.getElementById('nmatchFb').textContent=rnd(tryAgain);speak('Try again!');streak=0;
+    setTimeout(()=>{a.classList.remove('wrong');b.classList.remove('wrong');document.getElementById('nmatchFb').textContent='';},950);
+  }
+}
+
+// ============================================================
+// STARS & STICKERS
+// ============================================================
+function addStar(){
+  stars++;streak++;if(streak>bestStreak)bestStreak=streak;
+  const next=SP[Math.min(stars-1,SP.length-1)];
+  if(!earned.includes(next))earned.push(next);
+  document.getElementById('totalScore').textContent=stars;
+  document.getElementById('streakScore').textContent=bestStreak;
+  document.getElementById('letterScore').textContent=lettersTraced;
+}
+function renderStickers(){
+  document.getElementById('totalScore').textContent=stars;
+  document.getElementById('streakScore').textContent=bestStreak;
+  document.getElementById('letterScore').textContent=lettersTraced;
+  const g=document.getElementById('stickerGrid');g.innerHTML='';
+  SP.forEach(s=>{
+    const el=document.createElement('div');
+    el.className='sticker'+(earned.includes(s)?' earned':' empty');
+    el.textContent=s;g.appendChild(el);
+  });
+}
+function confetti(){
+  const wrap=document.getElementById('confWrap');
+  wrap.style.height='160px';wrap.innerHTML='';
+  const cols=['#7F77DD','#1D9E75','#EF9F27','#D4537E','#378ADD','#639922','#D85A30'];
+  for(let i=0;i<30;i++){
+    const c=document.createElement('div');c.className='cp';
+    c.style.left=Math.random()*100+'%';c.style.background=cols[i%cols.length];
+    c.style.animationDelay=(Math.random()*.6)+'s';wrap.appendChild(c);
+  }
+  setTimeout(()=>{wrap.innerHTML='';wrap.style.height='0';},1800);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('load',()=>{
+  // Delay slightly so containers have rendered dimensions
+  setTimeout(()=>{
+    setTraceLetter(startIdx);
+    setNumTrace(Math.floor(Math.random()*10));
+    newIdentify();newNMatch();newMatch();
+  }, 120);
+});
+</script>
+</body>
+</html>
