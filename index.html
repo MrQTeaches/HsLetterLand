@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Letter Land 🌈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
 <style>
-.school-lower{ font-family:'Nunito',system-ui,sans-serif; }
+/* Andika is a literacy font designed for early readers — single-storey a, clear letterforms */
+body, .school-lower, .big-char, .lc, .mc, .mini-lc, .nc, .nb, .num-nb, .action-btn, .tc-btn, .case-btn, .fb, .trace-feedback, .trace-label, .word-lbl, .id-prompt, .id-opt, .nmc, .score-lbl, .sticker-title {
+  font-family:'Andika',system-ui,sans-serif;
+}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,sans-serif;background:linear-gradient(135deg,#f0eeff 0%,#e8f8f2 100%);min-height:100vh;padding:12px}
 .wrap{max-width:680px;margin:0 auto}
@@ -101,6 +104,7 @@ body{font-family:system-ui,sans-serif;background:linear-gradient(135deg,#f0eeff 
 <div class="header">
   <h1>🌈 Letter Land ✨</h1>
   <p>Learning is an adventure — let's go!</p>
+  <p style="font-size:12px;color:#bbb;margin-top:2px">Using Andika literacy font · Australian English</p>
 </div>
 <div class="nav">
   <button class="nb on" onclick="show('alpha')">🔤 Letters</button>
@@ -301,18 +305,31 @@ let voices=[];
 if(window.speechSynthesis){ loadVoices(); window.speechSynthesis.onvoiceschanged=loadVoices; }
 function loadVoices(){ voices=window.speechSynthesis.getVoices(); }
 function getBestVoice(){
-  const preferred=['Samantha','Karen','Moira','Fiona','Veena','Daniel','Rishi','Tessa',
-    'Google UK English Female','Google UK English Male','Microsoft Libby','Microsoft Mia','Microsoft George'];
+  // Prioritise Australian voices, then UK, then any English
+  const auPreferred=['Karen','Lee','Gordon','Matilda',
+    'Google Australian English','Microsoft Zira','Microsoft Natasha'];
+  for(const n of auPreferred){ const v=voices.find(v=>v.name===n); if(v) return v; }
+  // Any en-AU
+  const au=voices.find(v=>v.lang==='en-AU'); if(au) return au;
+  // Fallback UK/IE
+  const preferred=['Samantha','Daniel','Moira','Fiona','Tessa','Rishi',
+    'Google UK English Female','Google UK English Male','Microsoft Libby'];
   for(const n of preferred){ const v=voices.find(v=>v.name===n); if(v) return v; }
-  return voices.find(v=>v.lang==='en-GB'||v.lang==='en-AU'||v.lang==='en-IE')
+  return voices.find(v=>v.lang==='en-GB'||v.lang==='en-IE')
     || voices.find(v=>v.lang.startsWith('en')) || null;
+}
+function auText(t){
+  // Ensure Australian English — "zed" not "zee", consistent with AU curriculum
+  return t
+    .replace(/\b(the letter\s+)?Z\b/g, m => m.includes('letter') ? 'the letter Zed' : 'Zed')
+    .replace(/\bZee\b/gi,'Zed');
 }
 function speak(text,rate=0.88,pitch=1.05){
   if(!window.speechSynthesis) return;
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);
+  const u=new SpeechSynthesisUtterance(auText(text));
   const v=getBestVoice(); if(v) u.voice=v;
-  u.lang='en-GB'; u.rate=rate; u.pitch=pitch;
+  u.lang='en-AU'; u.rate=rate; u.pitch=pitch;
   speechSynthesis.speak(u);
 }
 
@@ -479,15 +496,17 @@ const LETTER_PATHS = {
   },
   // ---- LOWERCASE (Australian school print — single-storey a) ----
   lower: {
-    // Australian single-storey 'a': anticlockwise circle from top-right, then straight tail down
+    // Australian single-storey 'a':
+    // Start at right side of circle (3 o'clock), draw anticlockwise full circle, then straight tail down
     a:{ strokes:[
-      {d:'M138,90 Q138,58 105,55 Q68,52 62,90 Q56,128 82,148 Q108,162 138,148 L138,175', arrow:{x:135,y:68,a:340}}
-    ], start:[138,90] },
-    // b: tall stick down from top, then bump clockwise from mid-stick
+      {d:'M135,105 C135,75 115,58 100,58 C75,58 58,75 58,105 C58,135 75,152 100,152 C115,152 135,135 135,105 L135,170', arrow:{x:133,y:78,a:345}}
+    ], start:[135,105] },
+    // b: stroke 1 = tall stick top to bottom.
+    // Stroke 2 = bump: leave stick at mid-height, curve RIGHT then DOWN then LEFT back to stick near bottom — D shape in lower half
     b:{ strokes:[
-      {d:'M72,40 L72,195', arrow:{x:64,y:115,a:90}},
-      {d:'M72,115 Q72,72 108,68 Q148,64 152,108 Q156,150 120,168 Q90,178 72,158', arrow:{x:100,y:65,a:5}}
-    ], start:[72,40] },
+      {d:'M75,40 L75,200', arrow:{x:67,y:120,a:90}},
+      {d:'M75,110 C75,110 95,100 115,105 C145,112 155,130 155,148 C155,168 143,185 118,190 C100,194 75,185 75,170', arrow:{x:150,y:120,a:55}}
+    ], start:[75,40] },
     c:{ strokes:[
       {d:'M145,80 Q130,55 100,55 Q60,55 55,100 Q50,145 80,165 Q105,180 145,165', arrow:{x:75,y:65,a:220}}
     ], start:[145,80] },
@@ -608,12 +627,15 @@ const NUMBER_PATHS = {
     {d:'M100,130 Q55,130 55,80 Q55,30 100,30 Q145,30 145,80 Q145,130 100,130 Q50,130 50,180 Q50,230 100,230 Q150,230 150,180 Q150,130 100,130', arrow:{x:145,y:78,a:270}}
   ], start:[100,130] },
   9:{ strokes:[
-    {d:'M150,100 Q150,45 100,40 Q50,35 50,90 Q50,145 100,150 Q150,155 150,100 L150,185 Q148,230 100,235 Q65,238 48,210', arrow:{x:150,y:65,a:0}}
-  ], start:[150,100] },
+    // Full circle at top, clockwise from right side (3 o'clock), then tail drops straight down from right
+    {d:'M148,90 C148,55 128,35 100,35 C72,35 52,55 52,90 C52,125 72,145 100,145 C128,145 148,125 148,90 L148,220', arrow:{x:148,y:58,a:5}}
+  ], start:[148,90] },
   10:{ strokes:[
-    {d:'M55,50 L75,30 L75,220', arrow:{x:68,y:120,a:90}},
-    {d:'M115,60 Q155,60 158,100 Q162,145 158,175 Q148,230 115,230 Q82,230 70,190 Q58,148 68,105 Q80,60 115,60', arrow:{x:155,y:100,a:30}}
-  ], start:[55,50] }
+    // '1' on left side
+    {d:'M68,65 L85,45 L85,210', arrow:{x:78,y:125,a:90}},
+    // '0' on right — oval, clockwise from top
+    {d:'M138,50 Q168,50 172,105 Q176,160 170,190 Q158,225 138,225 Q118,225 108,190 Q98,158 102,105 Q108,50 138,50', arrow:{x:168,y:80,a:30}}
+  ], start:[68,65] }
 };
 
 // ============================================================
